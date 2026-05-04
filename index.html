@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mi Cama</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div class="container">
+          <div class="topbar__row">
+            <a class="brand" href="#inicio" aria-label="Ir a inicio">
+              <img src="img/logo.png" alt="Logo Mi Cama" class="brand__logo" />
+              <div class="brand__name">Mi Cama</div>
+            </a>
+
+            <nav class="nav" aria-label="Categorías">
+              <a href="#inicio" data-nav="inicio">Nuevos</a>
+              <a href="#coleccion/sabanas" data-nav="sabanas">Sábanas y Juegos</a>
+              <a href="#coleccion/plumones" data-nav="plumones">Plumones</a>
+              <a href="#coleccion/quilt" data-nav="quilt">Quilt</a>
+              <a href="#coleccion/accesorios" data-nav="accesorios">Accesorios de cama</a>
+              <a href="#nosotros" data-nav="nosotros">Sobre Mi Cama</a>
+            </nav>
+
+            <div class="actions">
+              <button class="icon-btn" type="button" aria-label="Buscar" data-action="openSearch">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 21l-4.3-4.3" />
+                  <circle cx="11" cy="11" r="7" />
+                </svg>
+              </button>
+
+              <a class="icon-btn" href="#perfil" aria-label="Mi perfil">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21a8 8 0 0 0-16 0" />
+                  <circle cx="12" cy="8" r="4" />
+                </svg>
+              </a>
+
+              <a class="icon-btn cart-pill" href="#carrito" aria-label="Carrito">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 6h15l-2 9H7L6 6Z" />
+                  <path d="M6 6l-2-2H2" />
+                  <circle cx="9" cy="20" r="1.5" />
+                  <circle cx="18" cy="20" r="1.5" />
+                </svg>
+                <span class="cart-pill__badge" data-cart-count>0</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <div class="container" id="app" aria-live="polite"></div>
+      </main>
+
+      <footer>
+        <div class="container">
+          <div class="footer__row">
+            <div>Mi Cama · Tienda demo</div>
+            <div class="muted">Política de envío · Pago seguro · Devoluciones</div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const PRODUCTS = [
+        {
+          id: "sabanas-lino",
+          title: "Juego de Sábanas Lino Lavado Azul Cielo",
+          category: "sabanas",
+          price: 169.86,
+          rating: 4.6,
+          reviews: 124,
+          materials: ["Lino", "Algodón"],
+          colors: ["Azul cielo", "Blanco"],
+          sizes: ["90", "105", "135", "150", "180"],
+        },
+        {
+          id: "sabanas-saten",
+          title: "Juego de Sábanas Satén 300 hilos (Seda Feel)",
+          category: "sabanas",
+          price: 149.9,
+          rating: 4.7,
+          reviews: 98,
+          materials: ["Satén"],
+          colors: ["Azul cielo", "Blanco", "Gris perla"],
+          sizes: ["90", "105", "135", "150", "180"],
+        },
+        {
+          id: "sabanas-percal",
+          title: "Juego Sábanas Percal 300 hilos (Soho)",
+          category: "sabanas",
+          price: 129.9,
+          rating: 4.5,
+          reviews: 76,
+          materials: ["Algodón"],
+          colors: ["Blanco", "Beige", "Azul cielo"],
+          sizes: ["90", "105", "135", "150", "180"],
+        },
+        {
+          id: "plumon-suave",
+          title: "Plumón Suave (Sofá)",
+          category: "plumones",
+          price: 249.9,
+          rating: 4.8,
+          reviews: 62,
+          materials: ["Plumón"],
+          colors: ["Blanco"],
+          sizes: ["135", "150", "180"],
+        },
+        {
+          id: "quilt-algodon",
+          title: "Quilt de Algodón Blanco",
+          category: "quilt",
+          price: 245.0,
+          rating: 4.4,
+          reviews: 51,
+          materials: ["Algodón"],
+          colors: ["Blanco"],
+          sizes: ["135", "150", "180"],
+        },
+        {
+          id: "cojin-azul",
+          title: "Cojines Terciopelo Azul Claro",
+          category: "accesorios",
+          price: 49.9,
+          rating: 4.6,
+          reviews: 33,
+          materials: ["Terciopelo"],
+          colors: ["Azul cielo"],
+          sizes: ["Única"],
+        },
+      ];
+
+      const APP = document.getElementById("app");
+      const CART_COUNT = document.querySelector("[data-cart-count]");
+      let SEARCH_UI = null;
+
+      function eur(value) {
+        return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" }).format(value);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+      function escapeAttr(str) {
+        return escapeHtml(str).replaceAll("`", "&#096;");
+      }
+
+      function getCart() {
+        try {
+          const raw = localStorage.getItem("micama:cart");
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+          return {};
+        } catch {
+          return {};
+        }
+      }
+      function setCart(cart) {
+        localStorage.setItem("micama:cart", JSON.stringify(cart));
+        renderCartCount();
+      }
+      function cartCount(cart) {
+        return Object.values(cart).reduce((acc, line) => acc + (line.qty || 0), 0);
+      }
+      function cartSubtotal(cart) {
+        return Object.values(cart).reduce((acc, line) => acc + line.qty * line.unitPrice, 0);
+      }
+      function addToCart(productId, qty, variant) {
+        const product = PRODUCTS.find((p) => p.id === productId);
+        if (!product) return;
+        const cart = getCart();
+        const key = `${productId}::${variant.size || ""}::${variant.color || ""}`;
+        const existing = cart[key];
+        const nextQty = (existing?.qty || 0) + qty;
+        cart[key] = {
+          key,
+          productId,
+          title: product.title,
+          unitPrice: product.price,
+          qty: Math.max(1, Math.min(99, nextQty)),
+          size: variant.size || product.sizes[0],
+          color: variant.color || product.colors[0],
+        };
+        setCart(cart);
+      }
+      function updateLineQty(key, qty) {
+        const cart = getCart();
+        if (!cart[key]) return;
+        const q = Math.max(1, Math.min(99, Number(qty) || 1));
+        cart[key] = { ...cart[key], qty: q };
+        setCart(cart);
+      }
+      function removeLine(key) {
+        const cart = getCart();
+        if (!cart[key]) return;
+        delete cart[key];
+        setCart(cart);
+      }
+      function clearCart() {
+        setCart({});
+      }
+      function renderCartCount() {
+        const count = cartCount(getCart());
+        CART_COUNT.textContent = String(count);
+        CART_COUNT.style.display = count > 0 ? "inline-block" : "none";
+      }
+
+      function getProfile() {
+        try {
+          const raw = localStorage.getItem("micama:profile");
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return null;
+          return parsed;
+        } catch {
+          return null;
+        }
+      }
+      function setProfile(profile) {
+        localStorage.setItem("micama:profile", JSON.stringify(profile));
+      }
+      function clearProfile() {
+        localStorage.removeItem("micama:profile");
+      }
+
+      function setActiveNav(category) {
+        document.querySelectorAll(".nav a").forEach((a) => {
+          const key = a.getAttribute("data-nav");
+          a.setAttribute("aria-current", key === category ? "page" : "false");
+        });
+      }
+
+      function categoryTitle(category) {
+        switch (category) {
+          case "sabanas":
+            return "Juego de Sábanas Superior";
+          case "plumones":
+            return "Plumones";
+          case "quilt":
+            return "Quilt";
+          case "accesorios":
+            return "Accesorios";
+          case "nuevos":
+            return "Novedades";
+          default:
+            return "Colección";
+        }
+      }
+
+      function viewInicio() {
+        setActiveNav("inicio");
+        APP.innerHTML = `
+          <section class="hero">
+            <div class="hero__grid">
+              <div class="hero__copy">
+                <div class="hero__kicker">Colección de ropa de cama</div>
+                <div class="hero__title">DESCANSO EN EL CIELO</div>
+                <p class="hero__subtitle">Sábanas suaves, Quilt y accesorios pensados para un dormitorio sereno y luminoso.</p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap">
+                  <a class="btn btn--primary" href="#coleccion/sabanas">Comprar ahora</a>
+                  <a class="btn btn--ghost" href="#coleccion/nuevos">Ver novedades</a>
+                </div>
+              </div>
+              <div class="hero__media" aria-hidden="true" style="background-image: url('img/sabanas.jpg'); background-size: cover; background-position: center;">
+                <div class="hero__badge">
+                  <strong>Mi Cama</strong>
+                  <span>Sábanas de calidad superior</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2 class="section__title">Novedades</h2>
+            <div class="card novedades">
+              <div class="novedades__row">
+                ${PRODUCTS.slice(0, 4)
+                  .map((p) => productMiniTile(p))
+                  .join("")}
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <h2 class="section__title">Categorías Populares</h2>
+            <div class="card cats">
+              <div class="cats__grid">
+                ${catTile("Sábanas", "sabanas", iconSheets())}
+                ${catTile("Plumones", "plumones", iconDuvet())}
+                ${catTile("Quilt", "quilt", iconCover())}
+                ${catTile("Mantas", "accesorios", iconBlanket())}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function getProductImage(p) {
+        if (p.category === "sabanas") return "img/sabanas.jpg";
+        if (p.category === "plumones") return "img/plumon.jpg";
+        if (p.category === "quilt") return "img/quilt.webp";
+        if (p.category === "accesorios") return "img/cojin.webp";
+        return "";
+      }
+
+      function productMiniTile(p) {
+        const imageUrl = getProductImage(p);
+        const imageStyle = imageUrl ? `style="background-image: url('${imageUrl}'); background-size: cover; background-position: center;"` : "";
+        return `
+          <a class="product-tile" href="#producto/${p.id}">
+            <div class="product-tile__img" aria-hidden="true" ${imageStyle}></div>
+            <div class="product-tile__name">${escapeHtml(p.title)}</div>
+            <div class="product-tile__meta">
+              <div class="price">${eur(p.price)}</div>
+              <div class="muted" style="font-size:12px">★ ${p.rating.toFixed(1)}</div>
+            </div>
+          </a>
+        `;
+      }
+
+      function catTile(name, category, svg) {
+        return `
+          <a class="cat" href="#coleccion/${category}">
+            ${svg}
+            <div class="cat__name">${escapeHtml(name)}</div>
+          </a>
+        `;
+      }
+
+      function iconSheets() {
+        return `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M10 14h28v24H10z" />
+            <path d="M10 14l6-6h16l6 6" />
+            <path d="M14 18h20v16H14z" />
+          </svg>
+        `;
+      }
+      function iconDuvet() {
+        return `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M12 12h24v28H12z" />
+            <path d="M16 16h16v20H16z" />
+            <path d="M12 22h24" />
+          </svg>
+        `;
+      }
+      function iconCover() {
+        return `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M14 10h20v28H14z" />
+            <path d="M18 14h12v20H18z" />
+            <path d="M18 22h12" />
+          </svg>
+        `;
+      }
+      function iconBlanket() {
+        return `
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M12 16h24v20H12z" />
+            <path d="M16 20h16v12H16z" />
+            <path d="M12 16c0-3 3-6 6-6h18" />
+          </svg>
+        `;
+      }
+
+      function readFiltersFromHash() {
+        const u = new URL(location.href);
+        const maxPrice = Number(u.searchParams.get("maxPrice") || "300");
+        const sizes = new Set((u.searchParams.get("sizes") || "").split(",").filter(Boolean));
+        const materials = new Set((u.searchParams.get("materials") || "").split(",").filter(Boolean));
+        return { maxPrice: Number.isFinite(maxPrice) ? maxPrice : 300, sizes, materials };
+      }
+      function writeFiltersToHash(filters) {
+        const base = location.hash.split("?")[0];
+        const u = new URL(location.href);
+        u.hash = base;
+        u.searchParams.set("maxPrice", String(filters.maxPrice));
+        const sizes = [...filters.sizes].join(",");
+        const materials = [...filters.materials].join(",");
+        if (sizes) u.searchParams.set("sizes", sizes);
+        else u.searchParams.delete("sizes");
+        if (materials) u.searchParams.set("materials", materials);
+        else u.searchParams.delete("materials");
+        history.replaceState(null, "", u.toString());
+      }
+
+      function filterCheck(kind, label, checked) {
+        return `
+          <label>
+            <span>${escapeHtml(label)}</span>
+            <input type="checkbox" data-filter="${escapeAttr(kind)}" value="${escapeAttr(label)}" ${
+          checked ? "checked" : ""
+        } />
+          </label>
+        `;
+      }
+
+      function productTile(p) {
+        const imageUrl = getProductImage(p);
+        const imageStyle = imageUrl ? `style="background-image: url('${imageUrl}'); background-size: cover; background-position: center;"` : "";
+        return `
+          <article class="tile">
+            <a href="#producto/${p.id}" aria-label="Ver ${escapeAttr(p.title)}">
+              <div class="tile__img" aria-hidden="true" ${imageStyle}></div>
+            </a>
+            <div>
+              <h3 class="tile__name">${escapeHtml(p.title)}</h3>
+              <p class="tile__sub">★ ${p.rating.toFixed(1)} · ${p.reviews} reseñas</p>
+            </div>
+            <div class="tile__foot">
+              <div class="price">${eur(p.price)}</div>
+              <button class="btn btn--primary" type="button" data-action="addQuick" data-product="${escapeAttr(p.id)}">
+                Añadir al carrito
+              </button>
+            </div>
+          </article>
+        `;
+      }
+
+      function viewColeccion(category) {
+        setActiveNav(category === "nuevos" ? "inicio" : category);
+        const title = categoryTitle(category);
+        const initialFilters = readFiltersFromHash();
+
+        const view = document.createElement("div");
+        view.innerHTML = `
+          <div class="layout">
+            <aside class="card panel" aria-label="Filtros">
+              <h3>Filtrar</h3>
+              <div class="panel__row">
+                <div>
+                  <div class="panel__hint">Precio máximo: <strong data-max-price-text></strong></div>
+                  <input type="range" min="40" max="300" step="5" value="${initialFilters.maxPrice}" data-filter="maxPrice" />
+                </div>
+
+                <div>
+                  <div class="panel__hint">Tamaño</div>
+                  ${["90", "105", "135", "150", "180"].map((s) => filterCheck("size", s, initialFilters.sizes.has(s))).join("")}
+                </div>
+
+                <div>
+                  <div class="panel__hint">Material</div>
+                  ${["Algodón", "Lino", "Satén", "Plumón", "Terciopelo"].map((m) => filterCheck("material", m, initialFilters.materials.has(m))).join("")}
+                </div>
+              </div>
+              <div style="display:flex; gap:10px; margin-top:12px">
+                <button class="btn btn--ghost" type="button" data-action="clearFilters">Limpiar</button>
+              </div>
+            </aside>
+
+            <section>
+              <div class="collection__head">
+                <div>
+                  <div class="collection__crumbs">Inicio / ${escapeHtml(title)}</div>
+                  <h1 class="collection__title">${escapeHtml(title)}</h1>
+                </div>
+                <div class="muted" style="font-size:12px"><span data-results-count></span> resultados</div>
+              </div>
+              <div class="grid" data-grid></div>
+            </section>
+          </div>
+        `;
+
+        APP.replaceChildren(view);
+        const maxPriceInput = view.querySelector('[data-filter="maxPrice"]');
+        const maxPriceText = view.querySelector("[data-max-price-text]");
+        const grid = view.querySelector("[data-grid]");
+        const resultsCount = view.querySelector("[data-results-count]");
+
+        function currentFilters() {
+          const sizes = new Set(
+            [...view.querySelectorAll('input[data-filter="size"]:checked')].map((el) => el.value)
+          );
+          const materials = new Set(
+            [...view.querySelectorAll('input[data-filter="material"]:checked')].map((el) => el.value)
+          );
+          return {
+            maxPrice: Number(maxPriceInput.value),
+            sizes,
+            materials,
+          };
+        }
+
+        function apply() {
+          const filters = currentFilters();
+          maxPriceText.textContent = eur(filters.maxPrice);
+
+          const filtered = PRODUCTS.filter((p) => {
+            const inCategory = category === "nuevos" ? true : p.category === category;
+            const inPrice = p.price <= filters.maxPrice;
+            const inSize = filters.sizes.size === 0 ? true : p.sizes.some((s) => filters.sizes.has(s));
+            const inMaterial = filters.materials.size === 0 ? true : p.materials.some((m) => filters.materials.has(m));
+            return inCategory && inPrice && inSize && inMaterial;
+          });
+
+          resultsCount.textContent = String(filtered.length);
+          grid.innerHTML = filtered.map((p) => productTile(p)).join("");
+          writeFiltersToHash(filters);
+        }
+
+        view.addEventListener("input", (e) => {
+          const t = e.target;
+          if (!(t instanceof HTMLInputElement)) return;
+          if (!t.hasAttribute("data-filter")) return;
+          apply();
+        });
+        view.addEventListener("click", (e) => {
+          const target = e.target;
+          if (!(target instanceof Element)) return;
+          const action = target.getAttribute("data-action");
+          if (action === "clearFilters") {
+            maxPriceInput.value = "300";
+            view.querySelectorAll('input[type="checkbox"][data-filter]').forEach((el) => (el.checked = false));
+            apply();
+          }
+        });
+
+        apply();
+      }
+
+      function viewProducto(productId) {
+        const product = PRODUCTS.find((p) => p.id === productId);
+        if (!product) {
+          APP.innerHTML = `<div class="card panel">Producto no encontrado. <a class="link" href="#inicio">Volver a inicio</a></div>`;
+          return;
+        }
+        setActiveNav(product.category);
+
+        const imageUrl = getProductImage(product);
+        const imageStyle = imageUrl ? `style="background-image: url('${imageUrl}'); background-size: cover; background-position: center;"` : "";
+
+        APP.innerHTML = `
+          <div class="product">
+            <section class="gallery">
+              <div class="thumbs" aria-label="Miniaturas">
+                ${Array.from({ length: 4 }).map(() => `<div class="thumb" aria-hidden="true" ${imageStyle}></div>`).join("")}
+              </div>
+              <div class="mainimg" aria-label="Imagen principal" ${imageStyle}></div>
+            </section>
+
+            <aside class="card detail">
+              <div class="muted" style="font-size:12px; margin-bottom:6px">Inicio / ${escapeHtml(
+                categoryTitle(product.category)
+              )} / ${escapeHtml(product.title)}</div>
+              <h1>${escapeHtml(product.title)}</h1>
+              <p class="detail__price">${eur(product.price)}</p>
+              <div class="muted" style="font-size:12px; margin-bottom:12px">★ ${product.rating.toFixed(
+                1
+              )} · ${product.reviews} reseñas</div>
+
+              <div class="detail__group">
+                <label class="muted" style="font-size:12px">Color</label>
+                <select data-field="color">
+                  ${product.colors.map((c) => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join("")}
+                </select>
+              </div>
+
+              <div class="detail__group">
+                <label class="muted" style="font-size:12px">Tamaño</label>
+                <select data-field="size">
+                  ${product.sizes.map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(s)}</option>`).join("")}
+                </select>
+              </div>
+
+              <div class="detail__group">
+                <label class="muted" style="font-size:12px">Cantidad</label>
+                <input type="number" min="1" max="99" value="1" data-field="qty" />
+              </div>
+
+              <div class="detail__actions">
+                <button class="btn btn--primary" type="button" data-action="addFromDetail" data-product="${escapeAttr(
+                  product.id
+                )}">
+                  Añadir al carrito
+                </button>
+                <a class="btn btn--ghost" href="#carrito">Comprar ahora</a>
+              </div>
+
+              <div class="tabs" data-tabs>
+                <div class="tabs__row" role="tablist" aria-label="Secciones del producto">
+                  <button type="button" role="tab" aria-selected="true" data-tab="desc">Descripción</button>
+                  <button type="button" role="tab" aria-selected="false" data-tab="det">Detalles</button>
+                  <button type="button" role="tab" aria-selected="false" data-tab="opi">Opiniones (${product.reviews})</button>
+                  <button type="button" role="tab" aria-selected="false" data-tab="cui">Cuidado</button>
+                </div>
+                <div class="tabs__panel" role="tabpanel" data-panel>
+                  Tejidos suaves y resistentes, pensados para descansar mejor. (Demo: contenido estático.)
+                </div>
+              </div>
+            </aside>
+          </div>
+        `;
+      }
+
+      function cartRow(line) {
+        const product = PRODUCTS.find((p) => p.id === line.productId);
+        const imageUrl = product ? getProductImage(product) : "";
+        const imageStyle = imageUrl ? `style="background-image: url('${imageUrl}'); background-size: cover; background-position: center;"` : "";
+        return `
+          <tr>
+            <td>
+              <div class="line">
+                <div class="line__img" aria-hidden="true" ${imageStyle}></div>
+                <div>
+                  <div style="font-weight:600">${escapeHtml(line.title)}</div>
+                  <div class="muted" style="font-size:12px">Color: ${escapeHtml(line.color)} · Tamaño: ${escapeHtml(
+          line.size
+        )}</div>
+                </div>
+              </div>
+            </td>
+            <td>${eur(line.unitPrice)}</td>
+            <td>
+              <input class="qty" type="number" min="1" max="99" value="${escapeAttr(
+                String(line.qty)
+              )}" data-action="qty" data-key="${escapeAttr(line.key)}" />
+            </td>
+            <td><strong>${eur(line.unitPrice * line.qty)}</strong></td>
+            <td>
+              <button class="btn btn--ghost" type="button" data-action="remove" data-key="${escapeAttr(line.key)}">
+                Quitar
+              </button>
+            </td>
+          </tr>
+        `;
+      }
+
+      function viewCarrito() {
+        setActiveNav("");
+        const cart = getCart();
+        const lines = Object.values(cart);
+        const subtotal = cartSubtotal(cart);
+        const shipping = subtotal > 0 ? 5.99 : 0;
+        const total = subtotal + shipping;
+
+        APP.innerHTML = `
+          <div class="cart">
+            <section>
+              <div class="collection__head">
+                <div>
+                  <div class="collection__crumbs">Mi Carrito de Compras (Mi Cama)</div>
+                  <h1 class="collection__title">Carrito</h1>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center">
+                  <button class="btn btn--ghost" type="button" data-action="clearCart" ${lines.length ? "" : "disabled"}>
+                    Vaciar
+                  </button>
+                  <a class="btn btn--primary" href="#coleccion/sabanas">Seguir comprando</a>
+                </div>
+              </div>
+
+              <table class="table" aria-label="Productos en el carrito">
+                <thead>
+                  <tr>
+                    <th>Producto</th>
+                    <th style="width:110px">Precio</th>
+                    <th style="width:120px">Cantidad</th>
+                    <th style="width:110px">Total</th>
+                    <th style="width:90px"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${
+                    lines.length
+                      ? lines.map((line) => cartRow(line)).join("")
+                      : `<tr><td colspan="5" class="muted">Tu carrito está vacío.</td></tr>`
+                  }
+                </tbody>
+              </table>
+              <div class="muted" style="font-size:12px; margin-top:10px">Pago seguro · Política de devolución</div>
+            </section>
+
+            <aside class="card summary">
+              <h2>Resumen del Pedido</h2>
+              <div class="summary__row"><span>Subtotal</span><span>${eur(subtotal)}</span></div>
+              <div class="summary__row"><span>Envío</span><span>${shipping ? eur(shipping) : eur(0)}</span></div>
+              <div class="summary__row summary__total"><span>Total</span><span>${eur(total)}</span></div>
+              <div style="display:grid; gap:10px; margin-top:12px">
+                <a class="btn btn--primary" href="#coleccion/sabanas">Continuar comprando</a>
+                <button class="btn btn--ghost" type="button" data-action="noop">Finalizar compra</button>
+              </div>
+              <div class="pay" aria-label="Métodos de pago">
+                <div class="pay__pill"><span>Tarjeta</span><span>VISA · MasterCard</span></div>
+                <div class="pay__pill"><span>PayPal</span><span>Disponible</span></div>
+                <div class="pay__pill"><span>Bizum</span><span>Disponible</span></div>
+              </div>
+            </aside>
+          </div>
+        `;
+      }
+
+      function viewNosotros() {
+        setActiveNav("nosotros");
+        APP.innerHTML = `
+          <section class="card panel">
+            <h3>Sobre Mi Cama</h3>
+            <div class="muted" style="line-height:1.7; display: grid; gap: 16px;">
+              <p>
+                En el corazón del sur de Chile, nace este emprendimiento con una misión clara: llevar comodidad, estilo y calidad a cada hogar. 
+                Desde <strong>Lautaro</strong> hasta <strong>Villarrica</strong>, trabajamos con dedicación para ofrecer ropa de cama cuidadosamente seleccionada, 
+                pensada para hacer de tu descanso una experiencia única.
+              </p>
+              <p>
+                Soy una emprendedora apasionada por los detalles y el bienestar del hogar. Creo firmemente que un buen descanso comienza con un espacio acogedor, 
+                y por eso me enfoco en traer productos que combinen suavidad, diseño y durabilidad. Cada pieza que ofrezco ha sido elegida con cariño, 
+                pensando en las necesidades reales de las familias del sur.
+              </p>
+              <p>
+                Este proyecto no es solo una tienda, es un compromiso con la calidad, la cercanía y la confianza. Mi objetivo es que cada cliente no solo reciba un producto, 
+                sino también una experiencia cálida y personalizada.
+              </p>
+              <p>
+                Gracias por apoyar el emprendimiento local y ser parte de este sueño.
+              </p>
+            </div>
+            <div style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap">
+              <a class="btn btn--primary" href="#inicio">Volver a inicio</a>
+              <a class="btn btn--ghost" href="#coleccion/sabanas">Ver colección</a>
+            </div>
+          </section>
+        `;
+      }
+
+      function viewPerfil() {
+        setActiveNav("");
+        const p = getProfile() || {};
+
+        APP.innerHTML = `
+          <section class="card panel">
+            <div class="collection__head" style="margin-bottom:12px">
+              <div>
+                <div class="collection__crumbs">Mi cuenta</div>
+                <h1 class="collection__title">Perfil</h1>
+              </div>
+              <div style="display:flex; gap:10px; align-items:center">
+                <button class="btn btn--ghost" type="button" data-action="logout">Cerrar sesión</button>
+              </div>
+            </div>
+
+            <div class="profile-grid">
+              <div class="profile-field">
+                <div class="muted" style="font-size:12px">Nombre</div>
+                <input class="profile-input" type="text" data-profile="name" value="${escapeAttr(p.name || "")}" placeholder="Tu nombre" />
+              </div>
+              <div class="profile-field">
+                <div class="muted" style="font-size:12px">Email</div>
+                <input class="profile-input" type="email" data-profile="email" value="${escapeAttr(p.email || "")}" placeholder="tucorreo@email.com" />
+              </div>
+              <div class="profile-field">
+                <div class="muted" style="font-size:12px">Teléfono</div>
+                <input class="profile-input" type="tel" data-profile="phone" value="${escapeAttr(p.phone || "")}" placeholder="600 000 000" />
+              </div>
+              <div class="profile-field">
+                <div class="muted" style="font-size:12px">Dirección</div>
+                <input class="profile-input" type="text" data-profile="address" value="${escapeAttr(
+                  p.address || ""
+                )}" placeholder="Calle, número, ciudad" />
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap">
+              <button class="btn btn--primary" type="button" data-action="saveProfile">Guardar</button>
+              <a class="btn btn--ghost" href="#inicio">Ir a inicio</a>
+              <span class="muted" style="font-size:12px; align-self:center" data-profile-status></span>
+            </div>
+          </section>
+        `;
+      }
+
+      function normalize(str) {
+        return String(str || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .trim();
+      }
+
+      function ensureSearchUi() {
+        if (SEARCH_UI) return SEARCH_UI;
+
+        const overlay = document.createElement("div");
+        overlay.className = "search-overlay";
+        overlay.hidden = true;
+
+        overlay.innerHTML = `
+          <div class="card search-modal" role="dialog" aria-modal="true" aria-label="Buscar productos">
+            <div class="search-head">
+              <input class="search-input" type="search" placeholder="Buscar productos…" autocomplete="off" data-search-input />
+              <button class="icon-btn" type="button" aria-label="Cerrar" data-action="closeSearch">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6L6 18" />
+                  <path d="M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div class="search-results" data-search-results></div>
+          </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        const input = overlay.querySelector("[data-search-input]");
+        const results = overlay.querySelector("[data-search-results]");
+
+        let lastFocus = null;
+        let firstResultId = null;
+
+        function scoreProduct(p, nq) {
+          const title = normalize(p.title);
+          const cat = normalize(categoryTitle(p.category));
+          const mats = normalize((p.materials || []).join(" "));
+          const cols = normalize((p.colors || []).join(" "));
+
+          let score = 0;
+          if (!nq) return 1;
+          if (title.includes(nq)) score += 6;
+          if (cat.includes(nq)) score += 3;
+          if (mats.includes(nq)) score += 2;
+          if (cols.includes(nq)) score += 1;
+          return score;
+        }
+
+        function renderResults(query) {
+          const nq = normalize(query);
+          const scored = PRODUCTS.map((p) => ({ p, s: scoreProduct(p, nq) }))
+            .filter((x) => x.s > 0)
+            .sort((a, b) => b.s - a.s || a.p.price - b.p.price);
+
+          const top = scored.slice(0, 8).map((x) => x.p);
+          firstResultId = top[0]?.id || null;
+
+          if (!top.length) {
+            results.innerHTML = `<div class="muted" style="font-size:13px; padding:6px 2px">Sin resultados.</div>`;
+            return;
+          }
+
+          results.innerHTML = top
+            .map(
+              (p) => `
+                <a class="search-item" href="#producto/${escapeAttr(p.id)}" data-action="searchGo">
+                  <div class="search-item__main">
+                    <div class="search-item__title">${escapeHtml(p.title)}</div>
+                    <div class="search-item__meta">${escapeHtml(categoryTitle(p.category))} · ★ ${p.rating.toFixed(
+                1
+              )} · ${p.reviews} reseñas</div>
+                  </div>
+                  <div class="price">${eur(p.price)}</div>
+                </a>
+              `
+            )
+            .join("");
+        }
+
+        function open(prefill = "") {
+          if (!overlay.hidden) return;
+          lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          overlay.hidden = false;
+          input.value = prefill;
+          renderResults(input.value);
+          input.focus();
+          input.select();
+        }
+
+        function close() {
+          if (overlay.hidden) return;
+          overlay.hidden = true;
+          input.value = "";
+          results.innerHTML = "";
+          if (lastFocus) lastFocus.focus();
+        }
+
+        function targetElement(e) {
+          const t = e.target;
+          if (t instanceof Element) return t;
+          if (t && "parentElement" in t) return t.parentElement;
+          return null;
+        }
+
+        document.addEventListener(
+          "pointerdown",
+          (e) => {
+            if (overlay.hidden) return;
+            const el = targetElement(e);
+            if (!el) return;
+            if (el.closest('[data-action="closeSearch"]')) {
+              e.preventDefault();
+              close();
+              return;
+            }
+            if (el.closest(".search-modal")) return;
+            close();
+          },
+          true
+        );
+
+        overlay.addEventListener("click", (e) => {
+          const el = targetElement(e);
+          if (!el) return;
+          const go = el.closest('[data-action="searchGo"]');
+          if (go) close();
+        });
+
+        input.addEventListener("input", () => renderResults(input.value));
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            close();
+            return;
+          }
+          if (e.key === "Enter") {
+            if (firstResultId) {
+              e.preventDefault();
+              close();
+              location.hash = `#producto/${firstResultId}`;
+            }
+          }
+        });
+
+        SEARCH_UI = { overlay, input, results, open, close };
+        return SEARCH_UI;
+      }
+
+      function route() {
+        const raw = location.hash || "#inicio";
+        const [hashPath] = raw.split("?");
+
+        if (hashPath === "#inicio") return viewInicio();
+        if (hashPath === "#carrito") return viewCarrito();
+        if (hashPath === "#nosotros") return viewNosotros();
+        if (hashPath === "#perfil") return viewPerfil();
+
+        if (hashPath.startsWith("#coleccion/")) {
+          let category = hashPath.replace("#coleccion/", "") || "sabanas";
+          if (category === "fundas") category = "quilt";
+          if (category === "edredones") category = "plumones";
+          return viewColeccion(category);
+        }
+        if (hashPath.startsWith("#producto/")) {
+          const id = hashPath.replace("#producto/", "");
+          return viewProducto(id);
+        }
+        return viewInicio();
+      }
+
+      document.addEventListener("click", (e) => {
+        const t = e.target;
+        if (!(t instanceof Element)) return;
+
+        const openSearch = t.closest('[data-action="openSearch"]');
+        if (openSearch) {
+          ensureSearchUi().open();
+          return;
+        }
+
+        const addQuick = t.closest('[data-action="addQuick"]');
+        if (addQuick) {
+          const pid = addQuick.getAttribute("data-product");
+          if (pid) addToCart(pid, 1, {});
+          return;
+        }
+
+        const addFromDetail = t.closest('[data-action="addFromDetail"]');
+        if (addFromDetail) {
+          const pid = addFromDetail.getAttribute("data-product");
+          if (!pid) return;
+          const color = document.querySelector('[data-field="color"]')?.value || "";
+          const size = document.querySelector('[data-field="size"]')?.value || "";
+          const qty = Number(document.querySelector('[data-field="qty"]')?.value || "1");
+          addToCart(pid, Math.max(1, Math.min(99, qty || 1)), { color, size });
+          return;
+        }
+
+        const removeBtn = t.closest('[data-action="remove"]');
+        if (removeBtn) {
+          const key = removeBtn.getAttribute("data-key");
+          if (key) {
+            removeLine(key);
+            viewCarrito();
+          }
+          return;
+        }
+
+        const clear = t.closest('[data-action="clearCart"]');
+        if (clear) {
+          clearCart();
+          viewCarrito();
+          return;
+        }
+
+        const saveProfile = t.closest('[data-action="saveProfile"]');
+        if (saveProfile) {
+          const name = document.querySelector('[data-profile="name"]')?.value || "";
+          const email = document.querySelector('[data-profile="email"]')?.value || "";
+          const phone = document.querySelector('[data-profile="phone"]')?.value || "";
+          const address = document.querySelector('[data-profile="address"]')?.value || "";
+          setProfile({ name, email, phone, address, updatedAt: Date.now() });
+          const status = document.querySelector("[data-profile-status]");
+          if (status) status.textContent = "Guardado.";
+          return;
+        }
+
+        const logout = t.closest('[data-action="logout"]');
+        if (logout) {
+          clearProfile();
+          viewPerfil();
+        }
+
+        const tab = t.closest("[data-tab]");
+        if (tab) {
+          const root = tab.closest("[data-tabs]");
+          if (!root) return;
+          root.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", "false"));
+          tab.setAttribute("aria-selected", "true");
+          const panel = root.querySelector("[data-panel]");
+          if (!panel) return;
+          const id = tab.getAttribute("data-tab");
+          const map = {
+            desc: "Tejidos suaves y resistentes, pensados para descansar mejor. (Demo: contenido estático.)",
+            det: "Incluye piezas según el producto. Tejido de alta densidad para mayor durabilidad.",
+            opi: "Opiniones verificadas: comodidad, suavidad y buena caída. (Demo: contenido estático.)",
+            cui: "Lavar a 30ºC, secado suave. No usar lejía. Planchar a temperatura media si es necesario.",
+          };
+          panel.textContent = map[id] || map.desc;
+        }
+      });
+
+      document.addEventListener("input", (e) => {
+        const t = e.target;
+        if (!(t instanceof HTMLInputElement)) return;
+        if (t.getAttribute("data-action") !== "qty") return;
+        const key = t.getAttribute("data-key");
+        if (!key) return;
+        updateLineQty(key, t.value);
+        viewCarrito();
+      });
+
+      window.addEventListener("hashchange", route);
+      renderCartCount();
+      route();
+    </script>
+  </body>
+</html>
